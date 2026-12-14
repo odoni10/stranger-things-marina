@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stranger Things · para a Marina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;600;700;800&family=Monoton&family=Pacifico&family=Press+Start+2P&family=Special+Elite&family=Permanent+Marker&family=Metal+Mania&display=swap" rel="stylesheet">
+<style>
+:root { --vermelho: #e3262e; --neonRosa: #ff4fa3; --neonAzul: #42e0ff; --papel: #f3e9d2; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body { font-family: Inter, system-ui, sans-serif; color: #fff; }
+#deck { position: fixed; inset: 0; display: grid; place-items: center; background: #000; }
+#stage { width: 1600px; height: 900px; position: absolute; left: 50%; top: 50%; transform-origin: center; overflow: hidden; background: #050304; }
+.slide { position: absolute; inset: 0; overflow: hidden; }
+.slide[hidden] { display: none; }
+.fundo { position: absolute; inset: 0; background-size: cover; background-position: center; }
+/* grão de filme + vinheta, por cima de tudo */
+#grao { position: absolute; inset: -50%; pointer-events: none; z-index: 40; opacity: .09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grao 1s steps(6) infinite; }
+@keyframes grao { 0% { transform: translate(0,0) } 20% { transform: translate(-3%,2%) } 40% { transform: translate(2%,-3%) } 60% { transform: translate(-2%,-1%) } 80% { transform: translate(3%,3%) } 100% { transform: translate(0,0) } }
+#vinheta { position: absolute; inset: 0; pointer-events: none; z-index: 39; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
+
+/* ---------- transição: Mundo Invertido ---------- */
+#fx { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+#stage.pisca .slide:not([hidden]) { animation: pisca .45s steps(1) both; }
+@keyframes pisca { 0% { filter: brightness(1) } 12% { filter: brightness(.25) } 22% { filter: brightness(1.15) } 34% { filter: brightness(.1) } 46% { filter: brightness(.9) } 60% { filter: brightness(.05) } 100% { filter: brightness(.05) } }
+#stage.invertido .slide:not([hidden]) { filter: grayscale(.75) brightness(.45) contrast(1.25) sepia(.35) hue-rotate(170deg) !important; transform: scaleY(-1); transition: none; }
+#veu { position: absolute; inset: 0; z-index: 45; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 60%, rgba(40, 70, 110, .25), rgba(4, 8, 18, .85)), url(assets/fundo_invertido.jpg) center / cover; filter: saturate(.7); transition: opacity .25s; }
+#stage.invertido #veu { opacity: 1; }
+#vinhas { position: absolute; inset: 0; z-index: 46; pointer-events: none; }
+#vinhas path { fill: none; stroke: #0b0d0c; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(0,0,0,.8)); }
+
+/* ---------- barra de navegação ---------- */
+#barra { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; z-index: 60; display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-radius: 999px;
+  background: rgba(8, 6, 6, .72); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.08); transition: opacity .4s; }
+#deck.quieto #barra { opacity: 0; }
+#barra button { all: unset; cursor: pointer; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--papel); }
+#barra button:hover { background: rgba(255,255,255,.1); }
+#segs { display: flex; gap: 6px; }
+#segs i { width: 26px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.22); cursor: pointer; }
+#segs i.feito { background: rgba(227, 38, 46, .55); } #segs i.atual { background: var(--vermelho); box-shadow: 0 0 10px var(--vermelho); }
+#segs i.s3.atual { background: var(--neonRosa); box-shadow: 0 0 10px var(--neonRosa); }
+#cont { font: 700 14px/1 Inter; color: var(--papel); min-width: 40px; text-align: center; }
+
+/* ---------- logo estilo da série ---------- */
+.logo { font: 900 76px/1 "Playfair Display", Georgia, serif; text-transform: uppercase; letter-spacing: .01em; color: transparent; -webkit-text-stroke: 2px var(--vermelho);
+  text-shadow: 0 0 14px rgba(227, 38, 46, .85), 0 0 40px rgba(227, 38, 46, .45); }
+
+/* ---------- 1 · CAPA: parede da Joyce ---------- */
+#capa .fundo { background-image: url(assets/fundo_parede.jpg); filter: brightness(.36) saturate(.75) contrast(1.05); }
+#capa .logo { position: absolute; top: 16px; left: 0; right: 0; text-align: center; font-size: 46px; z-index: 5; opacity: 0; animation: logoEntra 2.4s 7.5s ease-out forwards; text-shadow: 0 0 14px rgba(227,38,46,.9), 0 0 40px rgba(227,38,46,.5), 0 2px 18px #000; }
+@keyframes logoEntra { 0% { opacity: 0; letter-spacing: .4em; filter: blur(8px) } 100% { opacity: 1; letter-spacing: .01em; filter: blur(0) } }
+#luzes { position: absolute; inset: 0; z-index: 4; }
+.luz { position: absolute; width: 420px; height: 420px; translate: -50% -42%; pointer-events: none; opacity: 0; transition: opacity .06s;
+  background: url(assets/fundo_parede.jpg) no-repeat; background-size: 1600px 900px; filter: brightness(1.18) saturate(1.15);
+  -webkit-mask-image: radial-gradient(ellipse 46% 48% at 50% 42%, #000 0, rgba(0,0,0,.85) 30%, transparent 100%); mask-image: radial-gradient(ellipse 46% 48% at 50% 42%, #000 0, rgba(0,0,0,.85) 30%, transparent 100%); }
+.halo { position: absolute; width: 230px; height: 230px; translate: -50% -50%; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .06s; mix-blend-mode: screen;
+  background: radial-gradient(circle, #fff 0, color-mix(in srgb, var(--c) 90%, white) 5%, color-mix(in srgb, var(--c) 55%, transparent) 16%, color-mix(in srgb, var(--c) 18%, transparent) 40%, transparent 70%); }
+.alvo { position: absolute; width: 90px; height: 120px; translate: -50% -40%; cursor: pointer; z-index: 6; }
+.on > .luz, .on > .halo { opacity: 1; } .meia > .luz { opacity: .45; } .meia > .halo { opacity: .5; }
+
+/* ---------- 2 · MENU das temporadas ---------- */
+#menu .fundo { background: linear-gradient(rgba(4,8,16,.55), rgba(4,8,16,.75)), url(assets/fundo_invertido.jpg) center / cover; animation: kenburns 30s ease-in-out infinite alternate; }
+#menu .logo { position: absolute; left: 80px; top: 56px; font-size: 52px; }
+#menu .sub { position: absolute; left: 82px; top: 122px; font: 400 20px/1 "Special Elite"; color: #e6cfcf; }
+#cartazes { position: absolute; left: 70px; right: 70px; top: 190px; bottom: 100px; display: grid; grid-template-columns: 1fr 1fr 1.45fr 1fr 1fr; gap: 20px; align-items: center; }
+.cartaz { position: relative; height: 520px; border-radius: 14px; overflow: hidden; cursor: pointer; background-color: #1a1214; background-position: center; background-size: cover; background-repeat: no-repeat; box-shadow: 0 30px 60px -20px rgba(0,0,0,.8);
+  transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s; opacity: 0; transform: translateY(40px); }
+#menu.entrou .cartaz { opacity: 1; transform: none; transition-delay: calc(var(--i) * 90ms); }
+.cartaz:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 40px 70px -20px rgba(227, 38, 46, .55); }
+.cartaz .info { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 18px 18px; background: linear-gradient(transparent, rgba(0,0,0,.92)); }
+.cartaz .num { font: 900 70px/1 "Playfair Display"; color: #fff; text-shadow: 0 0 18px rgba(227,38,46,.8); }
+.cartaz .quando { margin-top: 6px; font: 700 13px/1 Inter; letter-spacing: .14em; text-transform: uppercase; color: #f0c9c9; }
+.cartaz.t3 { height: 620px; outline: 3px solid var(--neonRosa); box-shadow: 0 0 40px rgba(255, 79, 163, .6), 0 0 120px rgba(66, 224, 255, .25); }
+.cartaz.t3 .num { font-size: 110px; color: #ffe3f4; text-shadow: 0 0 10px var(--neonRosa), 0 0 40px var(--neonRosa); }
+.cartaz.t3 .selo { position: absolute; top: 16px; left: 50%; translate: -50% 0; font: 400 26px/1 Monoton; color: #ffe3f4; text-shadow: 0 0 8px var(--neonRosa), 0 0 24px var(--neonRosa); white-space: nowrap; animation: neon 4s infinite; }
+@keyframes neon { 0%, 18%, 22%, 62%, 64%, 100% { opacity: 1 } 20%, 63% { opacity: .25 } }
+.cartaz .vazio { position: absolute; inset: 0; display: grid; place-items: center; font: 400 16px/1.4 "Special Elite"; color: rgba(255,255,255,.35); text-align: center; padding: 20px; }
+
+/* ---------- temporadas ---------- */
+.temp .fundo { filter: brightness(.8) saturate(1.1); transform: scale(1.06); animation: kenburns 30s ease-in-out infinite alternate; }
+@keyframes kenburns { to { transform: scale(1.14) translate(-1.5%, -1%); } }
+.temp .sombra { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(0,0,0,.78) 0, rgba(0,0,0,.35) 50%, rgba(0,0,0,.55) 100%), linear-gradient(0deg, rgba(0,0,0,.7) 0, transparent 45%); }
+.temp .cab { position: absolute; left: 80px; top: 60px; z-index: 3; }
+.temp .cab .quando { font: 400 15px/1 "Press Start 2P"; color: var(--cor); text-shadow: 0 0 10px var(--cor); }
+.temp .cab h2 { margin: 14px 0 0; font: 900 84px/1 "Playfair Display"; letter-spacing: -.01em; text-shadow: 0 6px 30px rgba(0,0,0,.6); }
+.temp .cab p { margin: 12px 0 0; max-width: 640px; font: 600 22px/1.35 Inter; color: #eee; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
+.cartas { position: absolute; left: 80px; bottom: 110px; display: flex; gap: 18px; z-index: 3; }
+.carta { width: 210px; height: 290px; perspective: 1000px; cursor: pointer; opacity: 0; transform: translateY(30px); transition: opacity .6s, transform .6s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i) * 110ms + 300ms); }
+.slide.entrou .carta { opacity: 1; transform: none; }
+.carta .gira { position: relative; width: 100%; height: 100%; transition: transform .7s cubic-bezier(.3,1.4,.4,1); transform-style: preserve-3d; }
+.carta.virada .gira { transform: rotateY(180deg); }
+.carta .f, .carta .v { position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden; overflow: hidden; }
+.carta .f { background: linear-gradient(180deg, color-mix(in srgb, var(--cor) 30%, #111), #0b0b0e); border: 2px solid color-mix(in srgb, var(--cor) 70%, transparent); box-shadow: 0 20px 40px -18px rgba(0,0,0,.9); }
+.carta .f img { position: absolute; left: 50%; top: 14px; height: 150%; translate: -50% 0; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); transition: transform .4s; }
+.carta:hover .f img { transform: translateY(-8px) scale(1.05); }
+.carta .f .nome { position: absolute; left: 0; right: 0; bottom: 0; padding: 46px 8px 14px; text-align: center; font: 800 20px/1 Inter; text-shadow: 0 2px 8px #000; background: linear-gradient(transparent, rgba(0,0,0,.88) 70%); }
+.carta .f img ~ .nome { }
+.carta .f:has(img) .sil { display: none; }
+.carta .f .sil { position: absolute; left: 50%; bottom: 50px; translate: -50% 0; width: 120px; height: 190px; border-radius: 60px 60px 20px 20px; background: rgba(255,255,255,.07); }
+.carta .v { transform: rotateY(180deg); background: var(--cor); color: #120c10; padding: 20px; display: flex; flex-direction: column; justify-content: center; }
+.carta .v b { font: 400 11px/1.5 "Press Start 2P"; }
+.carta .v p { margin: 10px 0 0; font: 700 17px/1.35 Inter; }
+.frase { position: absolute; right: 80px; top: 70px; width: 420px; z-index: 3; padding: 22px 26px; border-radius: 14px; background: rgba(0,0,0,.45); backdrop-filter: blur(4px); border-left: 5px solid var(--cor); }
+.frase q { font: italic 700 26px/1.3 "Playfair Display"; quotes: "“" "”"; }
+.frase div { margin-top: 10px; font: 700 15px/1 Inter; color: var(--cor); }
+.fitas { position: absolute; right: 80px; bottom: 110px; z-index: 3; display: flex; flex-direction: column; gap: 16px; }
+.fita { width: 420px; cursor: pointer; }
+.fita svg { width: 100%; display: block; filter: drop-shadow(0 16px 24px rgba(0,0,0,.6)); }
+.fita .rolo { transform-box: fill-box; transform-origin: center; }
+.fita.toca .rolo { animation: gira 1.6s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.fita .estado { font: 700 13px/1 Inter; letter-spacing: .1em; text-transform: uppercase; fill: #333; }
+
+/* T3 extra */
+#t3 .neonStar { position: absolute; left: 80px; top: 40px; z-index: 3; font: 400 92px/1 Monoton; color: #ffe3f4; text-shadow: 0 0 6px var(--neonRosa), 0 0 22px var(--neonRosa), 0 0 70px var(--neonRosa); animation: neon 5s infinite; }
+#t3 .cab { top: 160px; }
+#t3 .cab h2 { display: none; }
+.lotado .fitas { bottom: auto; top: 260px; }
+.lotado .carta { width: 178px; height: 280px; }
+.carta.dupla { width: 300px !important; }
+#fogos { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+/* T4 */
+#t4 .cab h2 { font-family: "Metal Mania", "Playfair Display", serif; color: #ff3b3b; text-shadow: 0 0 20px rgba(255, 30, 30, .8); }
+
+/* ---------- final ---------- */
+#final .fundo { background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.6)), url(assets/fundo_final.jpg) center / cover; animation: kenburns 30s ease-in-out infinite alternate; }
+#final .msg { position: absolute; left: 0; right: 0; top: 330px; text-align: center; z-index: 3; }
+#final .msg h2 { margin: 0; font: 400 70px/1.1 "Special Elite"; color: var(--papel); text-shadow: 0 0 20px rgba(0,0,0,.8); }
+#final .msg p { margin: 18px auto 0; max-width: 900px; font: 600 26px/1.4 Inter; color: #f5e6d8; }
+
+/* visão geral */
+#stage.geral .slide { display: block !important; transform: var(--g) !important; transform-origin: 0 0; border-radius: 12px; cursor: pointer; filter: none !important; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+#stage.geral #fx, #stage.geral #vinhas { display: none; }
+
+
+/* ---------- curiosidades escondidas ---------- */
+.pontos { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.ponto { all: unset; pointer-events: auto; position: absolute; width: 40px; height: 40px; translate: -50% -50%; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--cor, #ff3b3b) 35%, rgba(0,0,0,.55)); border: 2px solid var(--cor, #ff3b3b); box-shadow: 0 0 18px var(--cor, #ff3b3b);
+  font: 400 20px/1 "Special Elite", monospace; color: #fff; transition: transform .25s; }
+.ponto::before, .ponto::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--cor, #ff3b3b); animation: onda 2.2s ease-out infinite; pointer-events: none; }
+.ponto::after { animation-delay: 1.1s; }
+@keyframes onda { from { transform: scale(1); opacity: .9 } to { transform: scale(2.4); opacity: 0 } }
+.ponto:hover { transform: scale(1.15); }
+.ponto.visto { background: rgba(0,0,0,.55); box-shadow: none; opacity: .75; }
+.ponto.visto::before, .ponto.visto::after { animation: none; opacity: 0; }
+.ponto.visto span { font-size: 0; } .ponto.visto span::after { content: "✓"; font: 700 18px/1 Inter; }
+.ponto.ativo { transform: scale(1.2); opacity: 1; }
+.bilhete { position: absolute; z-index: 8; width: 380px; padding: 18px 22px 20px; background: #f3ead6; color: #1b1712; border-radius: 4px; rotate: -1.5deg;
+  box-shadow: 0 24px 50px -10px rgba(0,0,0,.8); border-top: 6px solid var(--cor, #ff3b3b); animation: bilheteEntra .35s cubic-bezier(.2,1.4,.4,1); }
+.bilhete::before { content: ""; position: absolute; top: -16px; left: 50%; width: 90px; height: 26px; translate: -50% 0; rotate: 3deg; background: rgba(255,255,230,.55); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.bilhete small { font: 400 11px/1 "Press Start 2P"; color: color-mix(in srgb, var(--cor, #ff3b3b) 70%, #000); }
+.bilhete b { display: block; margin-top: 10px; font: 400 26px/1.1 "Permanent Marker", cursive; }
+.bilhete p { margin: 8px 0 0; font: 400 19px/1.4 "Special Elite", monospace; }
+@keyframes bilheteEntra { from { opacity: 0; transform: translateY(14px) scale(.92) } to { opacity: 1; transform: none } }
+.contador { position: absolute; right: 80px; bottom: 30px; z-index: 6; font: 700 15px/1 Inter; color: rgba(255,255,255,.75); padding: 9px 14px; border-radius: 999px; background: rgba(0,0,0,.5); }
+.contador b { color: var(--cor, #ff3b3b); }
+.contador.tudo { color: #fff; box-shadow: 0 0 18px var(--cor, #ff3b3b); }
+#final .contador { left: 80px; right: auto; }
+/* relógio do Vecna */
+.slide.badalada .fundo { animation: badala 1.8s ease-in-out; }
+.slide.badalada::after { content: ""; position: absolute; inset: 0; z-index: 7; pointer-events: none; background: radial-gradient(ellipse at 53% 50%, transparent 20%, rgba(180,0,0,.65)); animation: pulsoV 1.8s ease-in-out; }
+@keyframes badala { 0%, 100% { transform: scale(1.06) } 15%, 45%, 75% { transform: scale(1.1) rotate(-.6deg); filter: brightness(1.2) saturate(1.4) hue-rotate(-10deg) } 30%, 60%, 90% { transform: scale(1.08) rotate(.6deg) } }
+@keyframes pulsoV { 0%, 100% { opacity: 0 } 15%, 45%, 75% { opacity: 1 } 30%, 60%, 90% { opacity: .3 } }
+/* quem disse */
+.frase { cursor: pointer; }
+.frase .autor { position: relative; }
+.frase .resp { display: none; }
+.frase .perg { font: 700 14px/1 Inter; color: rgba(255,255,255,.6); text-decoration: underline dotted; }
+.frase.revelada .perg { display: none; }
+.frase.revelada .resp { display: inline-block; animation: bilheteEntra .4s cubic-bezier(.2,1.4,.4,1); }
+/* capa */
+.dicaCapa { position: absolute; left: 0; right: 0; bottom: 28px; text-align: center; z-index: 5; font: 400 18px/1 "Special Elite", monospace; color: rgba(243,233,210,.7); opacity: 0; animation: logoEntra 2s 10s forwards; text-shadow: 0 2px 10px #000; }
+
+/* ---------- visor de vídeo (TV dos anos 80) ---------- */
+#visor { position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(3,2,4,.0); backdrop-filter: blur(0); transition: background .3s, backdrop-filter .3s; }
+#visor[hidden], .bilhete[hidden] { display: none; }
+#visor.aberto { background: rgba(3,2,4,.8); backdrop-filter: blur(6px); }
+#visor .tv { width: auto; padding: 18px 26px 22px; border-radius: 30px; background: linear-gradient(160deg, #4a3523, #2a1d12 55%, #1c140c); box-shadow: inset 0 2px 0 rgba(255,255,255,.12), 0 40px 90px -10px rgba(0,0,0,.9), 0 0 60px color-mix(in srgb, var(--cor, #ff3b3b) 25%, transparent);
+  transform: scale(.85) translateY(30px); opacity: 0; transition: transform .4s cubic-bezier(.2,1.2,.3,1), opacity .3s; }
+#visor.aberto .tv { transform: none; opacity: 1; }
+.tvTopo { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: #f3e9d2; }
+.tvTopo .led { width: 10px; height: 10px; border-radius: 50%; background: #551; }
+#visor.tocando .led { background: #ff3b3b; box-shadow: 0 0 10px #ff3b3b; }
+.tvTopo .rotulo { flex: 1; font: 400 22px/1 "Permanent Marker", cursive; }
+.tvTopo .fecha { all: unset; cursor: pointer; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: rgba(0,0,0,.35); font: 700 18px/1 Inter; }
+.tvTopo .fecha:hover { background: rgba(255,255,255,.15); }
+.tela { position: relative; height: 576px; width: 1028px; transition: width .35s cubic-bezier(.2,.8,.2,1); border-radius: 28px / 34px; overflow: hidden; background: #000; border: 10px solid #111; box-shadow: inset 0 0 40px rgba(0,0,0,.9); }
+.tela video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+.tela .scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 2px, transparent 2px 4px), radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.55)); mix-blend-mode: multiply; }
+.painel { margin-top: 14px; }
+.linha { position: relative; height: 14px; display: flex; align-items: center; cursor: pointer; }
+.linha::before { content: ""; position: absolute; left: 0; right: 0; height: 6px; border-radius: 6px; background: rgba(0,0,0,.45); }
+.linha i { position: absolute; left: 0; height: 6px; width: 0; border-radius: 6px; background: var(--cor, #ff3b3b); box-shadow: 0 0 10px var(--cor, #ff3b3b); }
+.linha em { position: absolute; left: 0; width: 16px; height: 16px; translate: -50% 0; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,.6); }
+.ctl { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.ctl button { all: unset; cursor: pointer; padding: 10px 16px; border-radius: 10px; font: 700 16px/1 Inter; color: #1d1d22; background: linear-gradient(#f0ede6, #b9b4a8); box-shadow: 0 3px 0 #6d685d, inset 0 1px 0 #fff; }
+.ctl button:active { translate: 0 2px; box-shadow: 0 1px 0 #6d685d; }
+.ctl .pp { padding: 8px 22px; background: linear-gradient(color-mix(in srgb, var(--cor, #ff3b3b) 80%, white), var(--cor, #ff3b3b)); box-shadow: 0 3px 0 color-mix(in srgb, var(--cor, #ff3b3b) 50%, black), inset 0 1px 0 rgba(255,255,255,.6); }
+.ctl .pp svg { width: 22px; height: 22px; display: block; fill: #fff; }
+.ctl .pp .ipa { display: none; } #visor.tocando .pp .ip { display: none; } #visor.tocando .pp .ipa { display: block; }
+.ctl .tempo { margin-left: auto; font: 400 15px/1 "Press Start 2P"; color: #ff4b3b; text-shadow: 0 0 8px rgba(255,60,40,.8); background: #120806; padding: 10px 14px; border-radius: 8px; }
+
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }
+</style>
+</head>
+<body>
+<div id="deck">
+<div id="stage">
+
+  <!-- 1 · CAPA -->
+  <section class="slide" id="capa" data-nome="Capa">
+    <div class="fundo"></div>
+    <div id="luzes"></div>
+    <div class="logo">Stranger Things</div>
+    <div class="dicaCapa">digite uma letra no teclado</div>
+  </section>
+
+  <!-- 2 · MENU -->
+  <section class="slide" id="menu" data-nome="Temporadas" hidden>
+    <div class="fundo"></div>
+    <canvas class="esporos" width="1600" height="900" style="position:absolute;inset:0;z-index:1"></canvas>
+    <div class="logo">Hawkins, Indiana</div>
+    <div class="sub">escolha uma temporada</div>
+    <div id="cartazes"></div>
+  </section>
+
+  <section class="slide temp" id="t1" data-nome="Temporada 1" hidden></section>
+  <section class="slide temp" id="t2" data-nome="Temporada 2" hidden></section>
+  <section class="slide temp" id="t3" data-nome="Temporada 3" hidden></section>
+  <section class="slide temp" id="t4" data-nome="Temporada 4" hidden></section>
+  <section class="slide temp" id="t5" data-nome="Temporada 5" hidden></section>
+
+  <!-- FINAL -->
+  <section class="slide" id="final" data-nome="Final" hidden>
+    <div class="fundo"></div>
+    <div class="msg"><h2>Para a Marina</h2><p>Amigos não mentem, então lá vai a verdade: você é a melhor irmã que alguém poderia ter. Obrigado por cada temporada ao meu lado.</p></div>
+  </section>
+
+  <div id="visor" hidden>
+    <div class="tv">
+      <div class="tvTopo"><span class="led"></span><span class="rotulo"></span><button class="fecha" aria-label="Fechar">✕</button></div>
+      <div class="tela"><video playsinline preload="auto"></video><div class="scan"></div></div>
+      <div class="painel">
+        <div class="linha"><i></i><em></em></div>
+        <div class="ctl">
+          <button data-s="-10">« 10s</button><button data-s="-5">‹ 5s</button>
+          <button class="pp" aria-label="Pausar ou continuar"><svg viewBox="0 0 24 24"><path class="ip" d="M7 5l12 7-12 7z"/><path class="ipa" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+          <button data-s="5">5s ›</button><button data-s="10">10s »</button>
+          <span class="tempo"><span id="vAt">0:00</span> / <span id="vDur">0:00</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="veu"></div>
+  <svg id="vinhas" viewBox="0 0 1600 900" preserveAspectRatio="none"></svg>
+  <canvas id="fx" width="1600" height="900"></canvas>
+  <div id="vinheta"></div>
+  <div id="grao"></div>
+  <div id="barra">
+    <button id="ant" aria-label="Anterior">‹</button>
+    <div id="segs"></div>
+    <div id="cont">1 / 8</div>
+    <button id="prox" aria-label="Próximo">›</button>
+  </div>
+</div>
+</div>
+
+<script>
+/* =========================================================
+   CONTEÚDO — tudo editável aqui
+   ========================================================= */
+const A = "assets/";   // pasta das imagens e músicas
+const TEMPORADAS = {
+  t1: { n: 1, cor: "#ff5a4f", quando: "Novembro de 1983", titulo: "O sumiço de Will", texto: "Um garoto desaparece em Hawkins, uma menina com poderes aparece na floresta e uma mãe conversa com o filho pelas luzes de Natal.",
+    frase: ["Amigos não mentem.", "Eleven"],
+    musicas: [["Should I Stay or Should I Go", "The Clash", "clipes/t1.mp4"]],
+    pontos: [[1040, 380, "A casa das luzes", "A Joyce espalha luzes de Natal pela casa toda para conversar com o Will, que pisca as lâmpadas lá do Mundo Invertido."], [380, 345, "Lanternas na floresta", "É procurando o Will na floresta, de noite e na chuva, que o Mike, o Dustin e o Lucas encontram a Eleven."], [1390, 520, "O Demogorgon", "O nome do monstro vem do Dungeons & Dragons, o jogo que a turma joga no porão do Mike."], [905, 250, "Waffles", "A Eleven é louca pelos waffles congelados da marca Eggo."]],
+    cartas: [["eleven", "Eleven", "A série quase se chamou “Montauk”."], ["will", "Will", "Ele some no dia 6 de novembro de 1983."], ["joyce", "Joyce", "Ela fala com o Will pelas luzes de Natal pintadas na parede."], ["hopper", "Hopper", "O xerife de Hawkins que vira pai da Eleven."], ["mike", "Mike", "É no porão da casa dele que a turma joga Dungeons & Dragons."], ["lucas", "Lucas", "Anda com um estilingue e uma bandana camuflada."]] },
+  t2: { n: 2, cor: "#ff8a2a", quando: "Halloween de 1984", titulo: "O Devorador de Mentes", texto: "Um ano depois, uma sombra gigante ameaça Hawkins, e o Will ainda está ligado ao Mundo Invertido.",
+    frase: ["Posso ser um péssimo namorado, mas pelo visto sou uma ótima babá.", "Steve"],
+    musicas: [["Every Breath You Take", "The Police", "clipes/t2.mp4"]],
+    pontos: [[800, 300, "O Devorador de Mentes", "O nome também vem do Dungeons & Dragons: no jogo, ele se chama “Mind Flayer”."], [1460, 470, "Halloween de 1984", "Os quatro meninos vão para a escola fantasiados de Caça-Fantasmas."], [1035, 560, "O Dart", "O bichinho que o Dustin adota cresce e vira um Demodog, uma criatura do Mundo Invertido."], [560, 330, "O Baile de Inverno", "No fim da temporada, o Mike e a Eleven dançam no Snow Ball ao som de “Every Breath You Take”."]],
+    cartas: [["max", "Max", "A nova garota da turma, que chega de skate."], ["bob", "Bob", "Bob Newby, o “super-herói”."], ["dustin", "Dustin", "Ele adota um bichinho que chama de Dart."], ["steve", "Steve", "Vira a “babá” da turma, com o taco cheio de pregos."]] },
+  t3: { n: 3, cor: "#ff4fa3", quando: "Verão de 1985", titulo: "Starcourt", texto: "O shopping novo de Hawkins é o lugar mais legal da cidade e esconde uma base secreta russa embaixo dele.",
+    frase: ["Manhãs são para café e contemplação.", "Hopper"],
+    musicas: [["The NeverEnding Story", "Limahl", "clipes/t3.mp4"]],
+    pontos: [[900, 210, "Fogos de 4 de Julho", "A batalha final no Starcourt acontece no feriado de 4 de Julho de 1985."], [1420, 650, "Scoops Ahoy", "A sorveteria tem tema de navio: uniforme de marinheiro, chapéu e tudo."], [1290, 470, "Um shopping de verdade", "O Starcourt foi gravado no Gwinnett Place Mall, um shopping real perto de Atlanta, nos Estados Unidos."], [1000, 440, "A base secreta", "Embaixo do shopping, os russos escondem uma máquina para reabrir o portal para o Mundo Invertido."], [1500, 815, "New Coke", "A New Coke foi lançada em 1985, aparece na temporada, e o Lucas é fã dela."]],
+    cartas: [["steverobin", "Steve e Robin", "Trabalham na Scoops Ahoy, a única loja do shopping construída do zero para a série. É a Robin quem decifra o código russo.", "dupla"], ["dustin", "Dustin", "Canta “The NeverEnding Story” com a Suzie no rádio."], ["erica", "Erica", "Entra nos dutos do shopping para ajudar a turma."], ["hopper", "Hopper", "Escreve uma carta para a Eleven, que ela lê no fim da temporada."], ["eleven", "Eleven", "Vai ao shopping pela primeira vez, com a Max."]] },
+  t4: { n: 4, cor: "#ff3b3b", quando: "Primavera de 1986", titulo: "Vecna", texto: "Um vilão novo ataca pelos pesadelos, e o Clube Hellfire vira o centro da história.",
+    frase: ["Eu não fugi dessa vez, né?", "Eddie"],
+    musicas: [["Running Up That Hill", "Kate Bush · a música da Max", "clipes/t4_max.mp4"], ["Master of Puppets", "Metallica · o solo do Eddie", "clipes/t4_eddie.mp4"]],
+    pontos: [[845, 452, "O relógio do Vecna", "Quando o Vecna escolhe uma vítima, ela começa a ver e ouvir um relógio de pêndulo badalando.", "relogio"], [450, 360, "A Casa Creel", "A casa assombrada é da família Creel. Foi ali que tudo começou, décadas antes."], [1420, 330, "Running Up That Hill", "Lançada em 1985, a música voltou às paradas em 2022 por causa da cena da Max."], [1010, 300, "Clube Hellfire", "É o clube de Dungeons & Dragons que o Eddie comanda na escola de Hawkins."], [1040, 600, "Em duas partes", "A temporada 4 foi lançada em dois volumes, em maio e em julho de 2022."]],
+    cartas: [["max", "Max", "A música dela passou de 1 bilhão de plays no Spotify em 2023."], ["eddie", "Eddie", "Toca “Master of Puppets” no Mundo Invertido para distrair os morcegos."], ["vecna", "Vecna", "Ataca as vítimas pelos pesadelos."], ["steve", "Steve", "Mergulha no lago e é puxado para o Mundo Invertido."]] },
+  t5: { n: 5, cor: "#8fb8ff", quando: "Outono de 1987", titulo: "O final", texto: "Hawkins está marcada pelas fendas, o exército ocupa a cidade e a turma tem um só objetivo: acabar com o Vecna.",
+    frase: ["", ""],
+    musicas: [["Purple Rain", "Prince · no último episódio", "clipes/t5.mp4"]],
+    pontos: [[760, 470, "As fendas", "As rachaduras abertas no fim da temporada 4 rasgaram Hawkins ao meio."], [1250, 590, "Cidade ocupada", "Na última temporada, o exército toma conta de Hawkins."], [1035, 175, "O fim", "A última temporada saiu em três partes, e o episódio final estreou em 31 de dezembro de 2025."], [1400, 175, "Oito episódios", "A temporada final tem 8 episódios, e o último se chama “The Rightside Up”."]],
+    cartas: [["will", "Will", "Na última temporada, ele descobre que também tem poderes."], ["eleven", "Eleven", "O destino dela fica em aberto no último episódio."], ["joyce", "Joyce", "O epílogo do final se passa 18 meses depois."], ["hopper", "Hopper", "“Heroes”, do David Bowie, toca nos créditos finais da série."]] }
+};
+
+/* =========================================================
+   MONTAGEM
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const stage = $("#stage"), deck = $("#deck");
+const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function fitaSVG(t, a, cor) {
+  return `<svg viewBox="0 0 420 150"><rect x="2" y="2" width="416" height="146" rx="14" fill="#1d1d22" stroke="#3a3a44" stroke-width="3"/>
+    <rect x="22" y="16" width="376" height="74" rx="8" fill="#f3ead6"/><rect x="22" y="16" width="376" height="16" rx="6" fill="${cor}"/>
+    <text x="38" y="58" font-family="Permanent Marker" font-size="22" fill="#1a1a1a">${t}</text>
+    <text x="38" y="80" font-family="Inter" font-weight="700" font-size="13" fill="#555">${a}</text>
+    <rect x="120" y="98" width="180" height="40" rx="20" fill="#0f0f12"/>
+    <g class="rolo"><circle cx="150" cy="118" r="15" fill="#e9e3d3"/><path d="M150 103 v30 M135 118 h30 M139 107 l22 22 M161 107 l-22 22" stroke="#1d1d22" stroke-width="3"/></g>
+    <g class="rolo"><circle cx="270" cy="118" r="15" fill="#e9e3d3"/><path d="M270 103 v30 M255 118 h30 M259 107 l22 22 M281 107 l-22 22" stroke="#1d1d22" stroke-width="3"/></g>
+    <circle cx="380" cy="118" r="20" fill="${cor}"/><path class="ic" d="M373 108 L391 118 L373 128 Z" fill="#fff"/></svg>`;
+}
+for (const [id, T] of Object.entries(TEMPORADAS)) {
+  const s = $("#" + id); s.style.setProperty("--cor", T.cor);
+  s.innerHTML = `<div class="fundo" style="background-image:url(${A}fundo_${id}.jpg), radial-gradient(ellipse at 50% 30%, color-mix(in srgb, ${T.cor} 35%, #111), #050505)"></div>
+    <div class="sombra"></div>
+    ${id === "t3" ? '<canvas id="fogos" width="1600" height="900"></canvas><div class="neonStar">Starcourt</div>' : ""}
+    ${id !== "t3" ? '<canvas class="esporos" width="1600" height="900" style="position:absolute;inset:0;z-index:1"></canvas>' : ""}
+    <div class="cab"><div class="quando">TEMPORADA ${T.n} · ${T.quando.toUpperCase()}</div><h2>${T.titulo}</h2><p>${T.texto}</p></div>
+    ${T.frase[0] ? `<div class="frase"><q>${T.frase[0]}</q><div class="autor"><span class="perg">Quem disse? Clique para descobrir</span><span class="resp">— ${T.frase[1]}</span></div></div>` : ""}
+    <div class="cartas">${T.cartas.map((c, i) => `<div class="carta${c[3] ? " " + c[3] : ""}" style="--i:${i}"><div class="gira">
+      <div class="f"><div class="sil"></div><img src="${A}${id}_${c[0]}.png" alt="${c[1]}" onerror="this.remove()"><div class="nome">${c[1]}</div></div>
+      <div class="v"><b>CURIOSIDADE</b><p>${c[2]}</p></div></div></div>`).join("")}</div>
+    <div class="fitas">${T.musicas.map(m => `<div class="fita" data-src="${A}${m[2]}" data-titulo="${m[0]} · ${m[1]}">${fitaSVG(m[0], m[1], T.cor)}</div>`).join("")}</div>`;
+}
+$$(".temp").forEach(s => { if ($$(".carta", s).length > 4) s.classList.add("lotado"); });
+const PONTOS = Object.fromEntries(Object.entries(TEMPORADAS).map(([id, T]) => [id, T.pontos || []]));
+PONTOS.final = [[410, 560, "Walkie-talkie", "É pelo walkie-talkie que a turma se fala de longe, de bicicleta pela cidade."], [600, 600, "Waffles Eggo", "Na temporada 2, o Hopper prepara para a Eleven uma torre de waffles Eggo com chantilly e doces."]];
+for (const [id, L] of Object.entries(PONTOS)) { const s = $("#" + id); if (!L.length) continue;
+  s.insertAdjacentHTML("beforeend", `<div class="pontos">${L.map((q, k) => `<button class="ponto" style="left:${q[0]}px;top:${q[1]}px" data-k="${k}" aria-label="Curiosidade"><span>?</span></button>`).join("")}</div>
+    <div class="bilhete" hidden><small>VOCÊ SABIA?</small><b></b><p></p></div><div class="contador"><b>0</b> de ${L.length} curiosidades</div>`); }
+$("#cartazes").innerHTML = Object.entries(TEMPORADAS).map(([id, T], i) =>
+  `<div class="cartaz ${id}" style="--i:${i};background-image:url(${A}poster_${id}.jpg), url(${A}fundo_${id}.jpg)" data-ir="${id}">
+     ${id === "t3" ? '<div class="selo">A melhor</div>' : ""}
+     <div class="info"><div class="num">${T.n}</div><div class="quando">${T.quando}</div></div></div>`).join("");
+
+/* ---------- capa: lâmpadas ---------- */
+const LUZES = { // centro de cada lâmpada na imagem fundo_parede (1600x900) e a cor dela
+  A: [310, 155, "#ff3b30"], B: [447, 125, "#3a7bff"], C: [583, 150, "#ffd23e"], D: [750, 160, "#2fd36b"], E: [870, 148, "#ff8a1e"], F: [1027, 170, "#3a7bff"], G: [1152, 152, "#ff3b30"], H: [1280, 130, "#2fd36b"], x1: [1483, 212, "#ff8a1e"],
+  I: [205, 378, "#3a7bff"], J: [357, 410, "#ff8a1e"], K: [495, 400, "#ffd23e"], L: [630, 425, "#2fd36b"], M: [775, 428, "#ff4a2a"], N: [902, 398, "#ffd23e"], O: [1032, 386, "#3a7bff"], P: [1172, 380, "#ff3b30"], x2: [1280, 390, "#ffd23e"], Q: [1420, 398, "#ff3b30"],
+  R: [250, 632, "#ff3b30"], S: [380, 660, "#3a7bff"], T: [505, 682, "#ffd23e"], U: [645, 682, "#2fd36b"], V: [777, 680, "#ff3b30"], W: [905, 660, "#ffd23e"], X: [1047, 680, "#2fd36b"], Y: [1185, 660, "#ff8a1e"], Z: [1325, 655, "#3a7bff"] };
+const luzes = $("#luzes");
+luzes.innerHTML = Object.entries(LUZES).map(([c, [x, y, cor]]) => `<div class="lamp" data-l="${c}" style="--c:${cor}">
+  <div class="luz" style="left:${x}px;top:${y}px;background-position:${-(x - 210)}px ${-(y - 176)}px"></div>
+  <div class="halo" style="left:${x}px;top:${y + 8}px"></div>
+  <div class="alvo" style="left:${x}px;top:${y}px"></div></div>`).join("");
+const lamp = c => $(`.lamp[data-l="${c}"]`, luzes);
+const espera = ms => new Promise(r => setTimeout(r, ms));
+let idLuz = 0;
+async function acende(c, ms) { const el = lamp(c); if (!el) return;
+  for (const [cl, t] of [["on", 60], ["", 50], ["on", 40], ["meia", 70], ["on", ms]]) { el.className = "lamp " + cl; await espera(t); }
+  el.className = "lamp"; }
+async function sequencia() {
+  const meu = ++idLuz;
+  while (meu === idLuz) {
+    await espera(1400); if (meu !== idLuz) return;
+    for (const c of "MARINA") { if (meu !== idLuz) return; await acende(c, 750); await espera(320); }
+    await espera(400);
+    const todas = $$(".lamp", luzes);   // tremor geral
+    for (let k = 0; k < 16 && meu === idLuz; k++) { todas.forEach(l => l.className = "lamp " + (Math.random() < .55 ? "on" : Math.random() < .5 ? "meia" : "")); await espera(70 + Math.random() * 70); }
+    todas.forEach(l => l.className = "lamp");
+    await espera(250); for (const c of "MARINA") lamp(c).className = "lamp on";
+    await espera(3200); $$(".lamp", luzes).forEach(l => l.className = "lamp"); await espera(1500);
+  }
+}
+(function chiado() { if (!$("#capa").hidden) { const l = $$(".lamp:not(.on)", luzes); const x = l[Math.floor(Math.random() * l.length)]; if (x) { x.classList.add("meia"); setTimeout(() => x.classList.remove("meia"), 90); } } setTimeout(chiado, 400 + Math.random() * 1100); })();
+luzes.addEventListener("click", e => { const l = e.target.closest(".lamp"); if (l) { e.stopPropagation(); acende(l.dataset.l, 900); } });
+
+/* ---------- esporos (partículas) ---------- */
+function esporos(cv, n = 90, cor = "255,255,255") {
+  const ctx = cv.getContext("2d"), P = Array.from({ length: n }, () => ({ x: Math.random() * 1600, y: Math.random() * 900, r: .6 + Math.random() * 2.2, vx: (Math.random() - .5) * .25, vy: -.08 - Math.random() * .3, a: .2 + Math.random() * .6, f: Math.random() * 6 }));
+  return function quadro(t) { ctx.clearRect(0, 0, 1600, 900);
+    for (const p of P) { p.x += p.vx + Math.sin(t / 1400 + p.f) * .15; p.y += p.vy; if (p.y < -10) { p.y = 910; p.x = Math.random() * 1600; }
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fillStyle = `rgba(${cor},${p.a * (.7 + .3 * Math.sin(t / 500 + p.f))})`; ctx.shadowColor = `rgba(${cor},.8)`; ctx.shadowBlur = 6; ctx.fill(); } };
+}
+const ambientes = new Map(); $$("canvas.esporos").forEach(c => ambientes.set(c, esporos(c, 70)));
+
+/* ---------- fogos (T3) ---------- */
+const fg = $("#fogos").getContext("2d"); const faiscas = [];
+function estoura() { const x = 700 + Math.random() * 800, y = 80 + Math.random() * 260, cor = ["#ff4fa3", "#42e0ff", "#ffd23e", "#ffffff", "#ff5a4f"][Math.floor(Math.random() * 5)];
+  for (let k = 0; k < 70; k++) { const a = Math.random() * 7, v = 1.2 + Math.random() * 3.2; faiscas.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, cor }); } }
+function fogos() { fg.globalCompositeOperation = "destination-out"; fg.fillStyle = "rgba(0,0,0,.22)"; fg.fillRect(0, 0, 1600, 900); fg.globalCompositeOperation = "lighter";
+  for (let k = faiscas.length - 1; k >= 0; k--) { const f = faiscas[k]; f.x += f.vx; f.y += f.vy; f.vy += .035; f.vx *= .985; f.vida -= .012;
+    if (f.vida <= 0) { faiscas.splice(k, 1); continue; } fg.globalAlpha = f.vida; fg.fillStyle = f.cor; fg.fillRect(f.x, f.y, 2.4, 2.4); } fg.globalAlpha = 1; }
+
+/* ---------- transição pelo Mundo Invertido ---------- */
+const fx = $("#fx"), fc = fx.getContext("2d"), vinhas = $("#vinhas");
+let esporoFx = null;
+function raio() { // relâmpago vermelho procedural
+  let x = 300 + Math.random() * 1000, y = -10; const pts = [[x, y]];
+  while (y < 520 + Math.random() * 250) { x += (Math.random() - .5) * 90; y += 30 + Math.random() * 40; pts.push([x, y]); }
+  fc.save(); fc.globalCompositeOperation = "lighter";
+  for (const [w, a] of [[16, .12], [7, .35], [2.5, 1]]) { fc.beginPath(); pts.forEach(([px, py], i) => i ? fc.lineTo(px, py) : fc.moveTo(px, py));
+    fc.strokeStyle = `rgba(255,${a === 1 ? 200 : 40},${a === 1 ? 200 : 40},${a})`; fc.lineWidth = w; fc.shadowColor = "#ff2020"; fc.shadowBlur = 30; fc.stroke(); }
+  fc.fillStyle = "rgba(255,30,30,.10)"; fc.fillRect(0, 0, 1600, 900); fc.restore();
+}
+function cresceVinhas() {
+  let html = "";
+  for (let k = 0; k < 9; k++) { const lado = k % 4, L = 260 + Math.random() * 300; let x, y, ang;
+    if (lado === 0) { x = Math.random() * 1600; y = -10; ang = Math.PI / 2; } else if (lado === 1) { x = 1610; y = Math.random() * 900; ang = Math.PI; }
+    else if (lado === 2) { x = Math.random() * 1600; y = 910; ang = -Math.PI / 2; } else { x = -10; y = Math.random() * 900; ang = 0; }
+    let d = `M${x} ${y}`; for (let s = 0; s < 6; s++) { ang += (Math.random() - .5) * 1.1; const nx = x + Math.cos(ang) * L / 6, ny = y + Math.sin(ang) * L / 6;
+      d += ` Q ${(x + nx) / 2 + (Math.random() - .5) * 40} ${(y + ny) / 2 + (Math.random() - .5) * 40} ${nx} ${ny}`; x = nx; y = ny; }
+    html += `<path d="${d}" stroke-width="${10 + Math.random() * 12}" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .55s ${k * 25}ms cubic-bezier(.3,.8,.3,1)"/>`; }
+  vinhas.innerHTML = html; vinhas.getBoundingClientRect(); $$("path", vinhas).forEach(p => p.style.strokeDashoffset = 0);
+}
+let ocupado = false;
+async function transita(troca) {
+  if (reduz) { troca(); return; }
+  ocupado = true;
+  stage.classList.add("pisca"); await espera(420);
+  stage.classList.remove("pisca"); stage.classList.add("invertido"); cresceVinhas();
+  esporoFx = esporos(fx, 160, "220,230,255");
+  await espera(160); raio(); await espera(120); fc.clearRect(0, 0, 1600, 900); await espera(60); raio();
+  troca();
+  await espera(420);
+  $$("path", vinhas).forEach(p => { p.style.transition = "stroke-dashoffset .35s ease-in"; p.style.strokeDashoffset = 1; });
+  stage.classList.remove("invertido"); esporoFx = null; fc.clearRect(0, 0, 1600, 900);
+  await espera(350); vinhas.innerHTML = ""; ocupado = false;
+}
+
+/* ---------- navegação ---------- */
+const slides = $$(".slide"); let i = 0;
+$("#segs").innerHTML = slides.map((s, n) => `<i data-n="${n}" class="${s.id === "t3" ? "s3" : ""}" title="${s.dataset.nome}"></i>`).join("");
+function marca() { $$("#segs i").forEach((b, n) => { b.className = (slides[n].id === "t3" ? "s3 " : "") + (n === i ? "atual" : n < i ? "feito" : ""); }); $("#cont").textContent = `${i + 1} / ${slides.length}`; }
+function entra() {
+  const s = slides[i]; s.classList.remove("entrou"); void s.offsetWidth; requestAnimationFrame(() => s.classList.add("entrou"));
+  if (s.id === "capa") sequencia(); else idLuz++;
+  fechaVisor(); fechaBilhete();
+  try { history.replaceState(null, "", "#" + s.id); } catch (e) {}
+}
+function ir(n) { if (ocupado || n < 0 || n >= slides.length || n === i) return; if (geral) return saiGeral(n);
+  transita(() => { slides[i].hidden = true; i = n; slides[i].hidden = false; marca(); entra(); }); }
+$("#prox").onclick = () => ir(i + 1); $("#ant").onclick = () => ir(i - 1);
+$("#segs").onclick = e => { const b = e.target.closest("i"); if (b) ir(+b.dataset.n); };
+$("#cartazes").onclick = e => { const c = e.target.closest(".cartaz"); if (c) ir(slides.findIndex(s => s.id === c.dataset.ir)); };
+stage.addEventListener("click", e => {
+  const carta = e.target.closest(".carta"); if (carta) { carta.classList.toggle("virada"); return; }
+  const fita = e.target.closest(".fita"); if (fita) { abreVisor(fita); return; }
+  const ponto = e.target.closest(".ponto"); if (ponto) { abrePonto(ponto); return; }
+  const frase = e.target.closest(".frase"); if (frase) { frase.classList.toggle("revelada"); return; }
+  if (!e.target.closest(".bilhete")) fechaBilhete();
+});
+/* ---------- visor ---------- */
+const visor = $("#visor"), vv = $("#visor video"); let fitaAtual = null;
+const mmss = t => isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "0:00";
+function abreVisor(f) {
+  fitaAtual = f; visor.style.setProperty("--cor", getComputedStyle(f.closest(".slide")).getPropertyValue("--cor"));
+  $(".rotulo", visor).textContent = f.dataset.titulo; vv.src = f.dataset.src; visor.hidden = false;
+  requestAnimationFrame(() => visor.classList.add("aberto")); vv.play().catch(() => {});
+}
+function fechaVisor() { if (visor.hidden) return; vv.pause(); visor.classList.remove("aberto", "tocando"); $$(".fita.toca").forEach(x => x.classList.remove("toca"));
+  setTimeout(() => { if (!visor.classList.contains("aberto")) { visor.hidden = true; vv.removeAttribute("src"); vv.load(); } }, 320); }
+function pula(d) { if (isFinite(vv.duration)) vv.currentTime = Math.max(0, Math.min(vv.duration - .05, vv.currentTime + d)); }
+function alterna() { vv.paused ? vv.play().catch(() => {}) : vv.pause(); }
+vv.onplay = () => { visor.classList.add("tocando"); fitaAtual?.classList.add("toca"); };
+vv.onpause = vv.onended = () => { visor.classList.remove("tocando"); fitaAtual?.classList.remove("toca"); };
+vv.onloadedmetadata = () => { if (vv.videoWidth) $(".tela", visor).style.width = Math.round(556 * vv.videoWidth / vv.videoHeight + 20) + "px"; vv.ontimeupdate(); };
+vv.ontimeupdate = () => { const k = vv.duration ? vv.currentTime / vv.duration : 0;
+  $(".linha i", visor).style.width = k * 100 + "%"; $(".linha em", visor).style.left = k * 100 + "%"; $("#vAt").textContent = mmss(vv.currentTime); $("#vDur").textContent = mmss(vv.duration); };
+visor.addEventListener("click", e => { e.stopPropagation();
+  if (e.target === visor || e.target.closest(".fecha")) return fechaVisor();
+  const b = e.target.closest("button[data-s]"); if (b) return pula(+b.dataset.s);
+  if (e.target.closest(".pp") || e.target.closest("video")) alterna(); });
+const linha = $(".linha", visor); let arrasta = false;
+const busca = e => { const r = linha.getBoundingClientRect(); if (isFinite(vv.duration)) vv.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * vv.duration; };
+linha.addEventListener("pointerdown", e => { arrasta = true; linha.setPointerCapture(e.pointerId); busca(e); });
+linha.addEventListener("pointermove", e => { if (arrasta) busca(e); });
+linha.addEventListener("pointerup", () => arrasta = false);
+
+/* ---------- curiosidades escondidas ---------- */
+function fechaBilhete() { $$(".bilhete").forEach(b => b.hidden = true); $$(".ponto.ativo").forEach(p => p.classList.remove("ativo")); }
+function abrePonto(bt) {
+  const s = bt.closest(".slide"), q = PONTOS[s.id][+bt.dataset.k], bi = $(".bilhete", s);
+  fechaBilhete(); bt.classList.add("visto", "ativo");
+  $("b", bi).textContent = q[2]; $("p", bi).textContent = q[3];
+  const esq = q[0] > 1050; bi.style.left = (esq ? q[0] - 410 : q[0] + 30) + "px"; bi.style.top = Math.max(40, Math.min(900 - 300, q[1] - 60)) + "px";
+  bi.hidden = false; bi.style.animation = "none"; void bi.offsetWidth; bi.style.animation = "";
+  const n = $$(".ponto.visto", s).length, tot = $$(".ponto", s).length, c = $(".contador", s);
+  $("b", c).textContent = n; c.classList.toggle("tudo", n === tot);
+  if (q[4] === "relogio") { s.classList.remove("badalada"); void s.offsetWidth; s.classList.add("badalada"); setTimeout(() => s.classList.remove("badalada"), 1900); }
+}
+let geral = false;
+function entraGeral() { geral = true; stage.classList.add("geral"); slides.forEach((s, n) => s.style.setProperty("--g", `translate(${40 + (n % 4) * 390}px, ${120 + Math.floor(n / 4) * 360}px) scale(.23)`)); }
+function saiGeral(n = i) { geral = false; stage.classList.remove("geral"); slides.forEach((s, k) => s.hidden = k !== n); i = n; marca(); entra(); }
+stage.addEventListener("click", e => { if (!geral) return; const s = e.target.closest(".slide"); if (s) saiGeral(slides.indexOf(s)); }, true);
+addEventListener("keydown", e => {
+  if (!visor.hidden) { e.preventDefault();
+    if (e.key === "ArrowLeft") pula(-5); else if (e.key === "ArrowRight") pula(5); else if (e.key === "ArrowDown" || e.key === "j") pula(-10);
+    else if (e.key === "ArrowUp" || e.key === "l") pula(10); else if (e.key === " " || e.key === "k" || e.key === "Enter") alterna(); else if (e.key === "Escape") fechaVisor();
+    return; }
+  if (slides[i].id === "capa" && /^[a-zA-Z]$/.test(e.key) && !"oOfF".includes(e.key)) { acende(e.key.toUpperCase(), 1100); return; }
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); ir(i + 1); }
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); ir(i - 1); }
+  else if (e.key === "o" || e.key === "O" || e.key === "Escape") { geral ? saiGeral() : (e.key !== "Escape" && entraGeral()); }
+  else if (e.key === "f" || e.key === "F") { document.fullscreenElement ? document.exitFullscreen() : deck.requestFullscreen?.().catch(() => {}); }
+  else if (/^[1-8]$/.test(e.key)) ir(+e.key - 1);
+});
+let tq; function acorda() { deck.classList.remove("quieto"); clearTimeout(tq); tq = setTimeout(() => deck.classList.add("quieto"), 2600); }
+addEventListener("mousemove", acorda); acorda();
+function escala() { const k = Math.min(innerWidth / 1600, innerHeight / 900); stage.style.transform = `translate(-50%, -50%) scale(${k})`; }
+addEventListener("resize", escala); escala();
+
+/* ---------- laço de animação ---------- */
+let ultFogo = 0;
+(function laco(t) {
+  for (const [cv, f] of ambientes) if (!cv.closest(".slide").hidden) f(t);
+  if (esporoFx) esporoFx(t);
+  if (!$("#t3").hidden) { if (t - ultFogo > 900 + Math.random() * 900) { estoura(); ultFogo = t; } fogos(); }
+  requestAnimationFrame(laco);
+})(0);
+
+/* início */
+const ini = slides.findIndex(s => "#" + s.id === location.hash);
+if (ini > 0) { slides[0].hidden = true; i = ini; slides[i].hidden = false; }
+marca(); entra();
+addEventListener("hashchange", () => { const n = slides.findIndex(s => "#" + s.id === location.hash); if (n >= 0) ir(n); });
+</script>
+</body>
+</html>
